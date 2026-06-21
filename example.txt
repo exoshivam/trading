@@ -1,0 +1,137 @@
+⚙️ Rule Engine — Full Ruleset
+
+RULE GROUP 1: MA Crossover Rules (Trend Direction)
+
+Rule 1.1 — Golden Cross (Bullish)
+IF MA5 crosses ABOVE MA20
+AND volume > 1.2x avg volume    ← confirmation
+→ Signal: BUY
+→ Strength: STRONG if MA14 also rising
+→ Reason: "Short-term momentum breaking above trend baseline with volume"
+
+Rule 1.2 — Death Cross (Bearish)
+IF MA5 crosses BELOW MA20
+AND volume > 1.2x avg volume
+→ Signal: SELL
+→ Strength: STRONG if MA14 also falling
+→ Reason: "Momentum collapsing below trend baseline — exit risk rising"
+
+Rule 1.3 — MA Alignment (Trend Confirmation)
+IF MA5 > MA14 > MA20           ← all stacked bullish
+→ Signal: HOLD / ADD
+→ Reason: "Full bullish alignment — trend intact"
+
+IF MA5 < MA14 < MA20           ← all stacked bearish
+→ Signal: SELL / AVOID
+→ Reason: "Full bearish alignment — trend broken"
+
+Rule 1.4 — Price vs MA20 (Support/Resistance)
+IF price dips to MA20 AND bounces (close > MA20)
+AND RSI > 40
+→ Signal: BUY / ADD
+→ Reason: "MA20 support holding — pullback buying opportunity"
+
+IF price breaks BELOW MA20 on close
+→ Signal: SELL / REDUCE
+→ Reason: "MA20 support broken — structure weakening"
+
+-------------------------------------------------------------------------------------------
+
+RULE GROUP 2: RSI Rules (Momentum & Divergence)
+
+Rule 2.1 — Overbought
+IF RSI > 70
+AND price near target / resistance
+→ Signal: BOOK PROFIT (partial)
+→ Reason: "RSI overbought — momentum stretched, book 30–50%"
+
+IF RSI > 80
+→ Signal: SELL
+→ Reason: "Extreme overbought — high reversal risk"
+
+Rule 2.2 — Oversold
+IF RSI < 30
+AND price near support / MA20
+→ Signal: BUY (watch for bounce)
+→ Reason: "RSI oversold near support — potential reversal zone"
+
+IF RSI < 20
+→ Signal: STRONG BUY WATCH
+→ Reason: "Deeply oversold — high bounce probability"
+
+Rule 2.3 — RSI Divergence (Advanced)
+IF price makes NEW HIGH
+AND RSI makes LOWER HIGH        ← bearish divergence
+→ Signal: REDUCE / HEDGE
+→ Reason: "Price rising but momentum fading — divergence warning"
+
+IF price makes NEW LOW
+AND RSI makes HIGHER LOW        ← bullish divergence
+→ Signal: WATCH FOR REVERSAL
+→ Reason: "Price falling but momentum improving — potential bottom"
+
+Rule 2.4 — RSI Mid-line Cross
+IF RSI crosses ABOVE 50 from below
+AND MA5 > MA20
+→ Signal: BUY CONFIRMATION
+→ Reason: "RSI momentum turning positive — trend aligned"
+
+IF RSI crosses BELOW 50 from above
+→ Signal: CAUTION / TIGHTEN STOP
+→ Reason: "Momentum weakening — protect position"
+
+----------------------------------------------------------------------------------
+
+RULE GROUP 3: Volume Rules (Confirmation Layer)
+Rule 3.1 — Volume Surge on Up-move
+IF close > open (green candle)
+AND volume > 1.5x avg volume
+AND price > MA5
+→ Signal: BUY / HOLD STRONG
+→ Reason: "Strong buying volume confirms bullish move"
+
+Rule 3.2 — Volume Surge on Down-move
+IF close < open (red candle)
+AND volume > 1.5x avg volume
+→ Signal: SELL / EXIT
+→ Reason: "High-volume selling — institutional exit possible"
+
+Rule 3.3 — Low Volume Rally (Warning)
+IF price rises
+AND volume < 0.7x avg volume
+→ Signal: HOLD but CAUTION
+→ Reason: "Rally on weak volume — not confirmed, trail stop"
+
+Rule 3.4 — Volume Dry-up (Consolidation)
+IF volume < 0.5x avg volume for 3+ candles
+AND price range is narrow
+→ Signal: HOLD / WAIT
+→ Reason: "Low volatility consolidation — breakout incoming, wait for direction"
+
+-------------------------------------------------------------------------------------
+
+RULE GROUP 4: Combined Confluence Rules (Highest Confidence)
+
+Rule 4.1 — Triple BUY Confluence
+IF MA5 > MA14 > MA20           (trend bullish)
+AND RSI between 50–65          (not overbought, has room)
+AND volume > 1.2x avg          (confirmed)
+AND price > MA20               (above baseline)
+→ Signal: STRONG BUY
+→ Confidence: HIGH
+→ Reason: "All systems green — trend, momentum and volume aligned"
+
+Rule 4.2 — Triple SELL Confluence
+IF MA5 < MA14 < MA20           (trend bearish)
+AND RSI < 50                   (momentum weak)
+AND volume > 1.2x avg on red day
+→ Signal: STRONG SELL / EXIT
+→ Confidence: HIGH
+→ Reason: "Trend, momentum and volume all bearish — high exit urgency"
+
+Rule 4.3 — Conflicted Signal (HOLD)
+IF MA signals bullish
+AND RSI overbought (>70)
+AND volume declining
+→ Signal: HOLD, DO NOT ADD
+→ Reason: "Trend intact but momentum stretched — hold, tighten stop"

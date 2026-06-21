@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Position Doctor - Analyze</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 5px;
+      }
+
+      .back-btn {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-bottom: 20px;
+        transition: opacity 0.3s;
+      }
+
+      .back-btn:hover {
+        opacity: 0.8;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .form-section {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        height: fit-content;
+      }
+
+      .form-section h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 1.5em;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        font-size: 1em;
+        transition: border-color 0.3s;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .form-group input:disabled {
+        background: #f0f0f0;
+        color: #999;
+      }
+
+      .analyze-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .analyze-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .analyze-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .results-section {
+        display: none;
+      }
+
+      .results-section.active {
+        display: block;
+      }
+
+      .loading {
+        text-align: center;
+        color: white;
+        font-size: 1.2em;
+        padding: 40px;
+      }
+
+      .results-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .result-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      .result-card h3 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.3em;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 10px;
+      }
+
+      .signal-badge {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin-bottom: 15px;
+      }
+
+      .signal-badge.strong-buy {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .signal-badge.buy {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+
+      .signal-badge.buy-watch {
+        background: #cce5ff;
+        color: #004085;
+      }
+
+      .signal-badge.hold {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .signal-badge.caution {
+        background: #ffe5cc;
+        color: #cc4400;
+      }
+
+      .signal-badge.sell {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .signal-badge.strong-sell {
+        background: #f5c6cb;
+        color: #721c24;
+        font-weight: bold;
+      }
+
+      .health-score {
+        display: inline-block;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2em;
+        font-weight: bold;
+        color: white;
+        margin: 0 20px 0 0;
+        float: left;
+      }
+
+      .health-score.excellent {
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+      }
+
+      .health-score.good {
+        background: linear-gradient(135deg, #74b9ff 0%, #81ecec 100%);
+      }
+
+      .health-score.neutral {
+        background: linear-gradient(135deg, #fdcb6e 0%, #f39c12 100%);
+      }
+
+      .health-score.poor {
+        background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+      }
+
+      .health-section {
+        overflow: hidden;
+      }
+
+      .health-label {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .health-text {
+        color: #666;
+        font-size: 0.95em;
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 15px;
+        clear: both;
+      }
+
+      .metric-item {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        border-left: 3px solid #667eea;
+      }
+
+      .metric-label {
+        color: #666;
+        font-size: 0.9em;
+        text-transform: uppercase;
+      }
+
+      .metric-value {
+        color: #333;
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-top: 5px;
+      }
+
+      .llm-analysis {
+        background: #f0f4ff;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        line-height: 1.8;
+        color: #333;
+      }
+
+      .llm-analysis strong {
+        color: #667eea;
+        display: block;
+        margin-top: 12px;
+        margin-bottom: 5px;
+        font-size: 1.05em;
+      }
+
+      .llm-analysis strong:first-child {
+        margin-top: 0;
+      }
+
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 6px;
+        margin-top: 20px;
+        border-left: 4px solid #721c24;
+      }
+
+      @media (max-width: 1024px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+
+        .metrics-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <button class="back-btn" onclick="goToPortfolio()">
+        ← Back to Portfolio
+      </button>
+
+      <div class="header">
+        <h1>📊 Position Doctor</h1>
+        <p>AI-Powered Stock Analysis & Health Monitor</p>
+      </div>
+
+      <div class="content">
+        <!-- Form Section -->
+        <div class="form-section">
+          <h2>Position Details</h2>
+          <form id="analyzeForm" onsubmit="analyzePosition(event)">
+            <div class="form-group">
+              <label for="symbol">Stock Symbol *</label>
+              <input
+                type="text"
+                id="symbol"
+                name="symbol"
+                required
+                placeholder="e.g., RELIANCE.BSE"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="entry_price">Entry Price</label>
+              <input
+                type="number"
+                id="entry_price"
+                name="entry_price"
+                step="0.01"
+                placeholder="Optional"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="stop_loss">Stop Loss</label>
+              <input
+                type="number"
+                id="stop_loss"
+                name="stop_loss"
+                step="0.01"
+                placeholder="Optional"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="target">Target Price</label>
+              <input
+                type="number"
+                id="target"
+                name="target"
+                step="0.01"
+                placeholder="Optional"
+              />
+            </div>
+
+            <button type="submit" class="analyze-btn" id="analyzeBtn">
+              Analyze Position
+            </button>
+          </form>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+          <div id="resultsContent" class="results-container">
+            <div class="loading">⏳ Analyzing position...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:5000/analyze";
+
+      // Load URL parameters on page load
+      window.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get("symbol")) {
+          document.getElementById("symbol").value = params.get("symbol");
+        }
+        if (params.get("entry_price")) {
+          document.getElementById("entry_price").value =
+            params.get("entry_price");
+        }
+      });
+
+      function goToPortfolio() {
+        window.location.href = "portfolio.html";
+      }
+
+      async function analyzePosition(event) {
+        event.preventDefault();
+
+        const symbol = document.getElementById("symbol").value.trim();
+        const entry_price =
+          document.getElementById("entry_price").value || null;
+        const stop_loss = document.getElementById("stop_loss").value || null;
+        const target = document.getElementById("target").value || null;
+
+        if (!symbol) {
+          alert("Please enter a stock symbol");
+          return;
+        }
+
+        // Show results section with loading state
+        document.getElementById("resultsSection").classList.add("active");
+        document.getElementById("resultsContent").innerHTML =
+          '<div class="loading">⏳ Analyzing position...</div>';
+        document.getElementById("analyzeBtn").disabled = true;
+
+        try {
+          const payload = { symbol };
+          if (entry_price) payload.entry_price = parseFloat(entry_price);
+          if (stop_loss) payload.stop_loss = parseFloat(stop_loss);
+          if (target) payload.target = parseFloat(target);
+
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error(`API Error: ${response.status}`);
+          }
+
+          const data = await response.json();
+          displayResults(data);
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("resultsContent").innerHTML = `
+                    <div class="error">
+                        <strong>Error:</strong> ${error.message}<br>
+                        <small>Make sure the Position Doctor API is running on http://localhost:5000</small>
+                    </div>
+                `;
+        } finally {
+          document.getElementById("analyzeBtn").disabled = false;
+        }
+      }
+
+      function displayResults(data) {
+        let html = "";
+
+        // Signal Card
+        const signalClass = data.final_signal.toLowerCase().replace(/ /g, "-");
+        html += `
+                <div class="result-card">
+                    <h3>Trading Signal</h3>
+                    <div class="signal-badge ${signalClass}">${data.final_signal}</div>
+                    <p><strong>Confidence:</strong> ${data.confidence}</p>
+                    <p style="margin-top: 10px;"><strong>Reasoning:</strong> ${data.overall_reasoning}</p>
+                </div>
+            `;
+
+        // Health Score Card
+        const health = data.health_score;
+        let healthClass = "neutral";
+        if (health >= 75) healthClass = "excellent";
+        else if (health >= 60) healthClass = "good";
+        else if (health >= 40) healthClass = "neutral";
+        else healthClass = "poor";
+
+        html += `
+                <div class="result-card">
+                    <h3>Position Health</h3>
+                    <div class="health-section">
+                        <div class="health-score ${healthClass}">${health.toFixed(0)}</div>
+                        <div class="health-label">Overall Position Health Score</div>
+                        <div class="health-text">Based on technical indicators, trend strength, and position metrics</div>
+                    </div>
+                </div>
+            `;
+
+        // Indicators Card
+        const ind = data.indicators;
+        html += `
+                <div class="result-card">
+                    <h3>Technical Indicators</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-label">MA5</div>
+                            <div class="metric-value">₹${ind.ma5.toFixed(2)}</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">MA14</div>
+                            <div class="metric-value">₹${ind.ma14.toFixed(2)}</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">MA20</div>
+                            <div class="metric-value">₹${ind.ma20.toFixed(2)}</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">RSI (14)</div>
+                            <div class="metric-value">${ind.rsi.toFixed(1)}</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Current Price</div>
+                            <div class="metric-value">₹${ind.current_price.toFixed(2)}</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Trend</div>
+                            <div class="metric-value">${ind.trend.toUpperCase()}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        // Position Metrics Card (if provided)
+        if (data.position_metrics) {
+          const pm = data.position_metrics;
+          html += `
+                    <div class="result-card">
+                        <h3>Position Metrics</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <div class="metric-label">Entry Price</div>
+                                <div class="metric-value">₹${pm.entry_price.toFixed(2)}</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Stop Loss</div>
+                                <div class="metric-value">₹${pm.stop_loss.toFixed(2)}</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Target</div>
+                                <div class="metric-value">₹${pm.target.toFixed(2)}</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">P&L</div>
+                                <div class="metric-value" style="color: ${pm.pnl_percent >= 0 ? "#28a745" : "#dc3545"}">
+                                    ${pm.pnl_percent >= 0 ? "+" : ""}${pm.pnl_percent}%
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Distance to Stop</div>
+                                <div class="metric-value">${pm.distance_to_stop_percent.toFixed(2)}%</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Distance to Target</div>
+                                <div class="metric-value">${pm.distance_to_target_percent.toFixed(2)}%</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Risk-Reward Ratio</div>
+                                <div class="metric-value">${pm.risk_reward_ratio.toFixed(2)}:1</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        }
+
+        // LLM Analysis Card
+        if (data.llm_analysis) {
+          html += `
+                    <div class="result-card">
+                        <h3>📝 AI Analysis Report</h3>
+                        <div class="llm-analysis">
+                            ${data.llm_analysis.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}
+                        </div>
+                    </div>
+                `;
+        } else {
+          html += `
+                    <div class="result-card">
+                        <h3>📝 AI Analysis Report</h3>
+                        <div class="llm-analysis">
+                            <em>LLM analysis unavailable. Make sure your local LLM (Ollama/LM Studio) is running on http://127.0.0.1:1234</em>
+                        </div>
+                    </div>
+                `;
+        }
+
+        // Triggered Rules
+        const passedRules = data.triggered_rules.filter((r) => r.passed);
+        if (passedRules.length > 0) {
+          html += `
+                    <div class="result-card">
+                        <h3>✅ Triggered Rules</h3>
+                        <div class="metrics-grid">
+                `;
+          passedRules.forEach((rule) => {
+            html += `
+                        <div class="metric-item">
+                            <div class="metric-label">${rule.rule_name}</div>
+                            <div class="metric-value" style="color: #667eea">${rule.signal}</div>
+                            <div style="color: #666; font-size: 0.85em; margin-top: 5px;">${rule.reasoning}</div>
+                        </div>
+                    `;
+          });
+          html += `
+                        </div>
+                    </div>
+                `;
+        }
+
+        document.getElementById("resultsContent").innerHTML = html;
+      }
+    </script>
+  </body>
+</html>
